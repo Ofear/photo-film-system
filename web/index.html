@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Photo Film System</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <!--
+      No bundler and no framework: npm is unreachable in this environment, so the
+      app is plain ES modules loaded straight from source. See web/README.md.
+    -->
+    <main id="app" class="app"></main>
+    <div id="dialog-host"></div>
+    <script type="module" src="/src/app.js"></script>
+    <noscript>This app needs JavaScript — it is a client for the PFS API.</noscript>
+  </body>
+</html>

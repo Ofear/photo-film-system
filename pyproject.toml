@@ -1,0 +1,82 @@
+[project]
+name = "pfs-contracts"
+version = "0.1.0"
+description = "PFS shared contracts: domain types, validation rules, provider protocols, fakes, conformance suites"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.7"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5", "mypy>=1.10"]
+# Section runtime deps live here rather than per-package, so no section ever has to edit a
+# shared file to add one. Request additions through S1 like any other contract change.
+sections = [
+    "fastapi>=0.111",          # S9
+    "httpx>=0.27",             # S5 adapters, S9 tests
+    "pillow>=10.0",            # S2 anchors
+    "numpy>=1.26",             # S7 metrics
+    "pyyaml>=6.0",             # S11 policy packs are YAML-authored
+    "python-multipart>=0.0.9", # S9 file upload endpoints
+    "imageio-ffmpeg>=0.5",     # S8: ships ffmpeg 7.0.2 WITH libx264. The system ffmpeg on this
+                               # machine is 4.3 and has NO working H.264 encoder -- libx264 is
+                               # absent and libopenh264 fails to initialise at any size. Since
+                               # `-c copy` cannot trim these single-keyframe clips, re-encoding
+                               # is mandatory, so assembly is impossible on the system binary.
+                               # Resolve the exe via imageio_ffmpeg.get_ffmpeg_exe().
+    "opentelemetry-api>=1.25", # S12
+    "opentelemetry-sdk>=1.25", # S12
+]
+# S9's Postgres backing. An EXTRA, not a section runtime dep: the default `Container()` is
+# in-memory, the whole fast suite runs against it, and `pytest -m "not fixtures"` must stay green
+# on a machine with neither the driver nor a server. Install with `uv pip install -e ".[postgres]"`.
+postgres = ["psycopg[binary]>=3.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+# One package per section (docs/08 §2). Listed up front so a section never edits this file.
+packages = [
+    "src/pfs_contracts",
+    "src/pfs_ingest",
+    "src/pfs_analysis",
+    "src/pfs_planning",
+    "src/pfs_models",
+    "src/pfs_orchestrator",
+    "src/pfs_qc",
+    "src/pfs_assembly",
+    "src/pfs_pipeline",
+    "src/pfs_policy",
+    "src/pfs_api",
+    "src/pfs_telemetry",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests carry long verbatim quotes from rejected clips; truncating them loses the evidence.
+"tests/*" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+# Registered centrally so no section has to re-declare it in its own `pytest_configure`.
+# S7 declared it in `tests/qc/conftest.py` because this file is not S7's to edit — correct under
+# the ownership rules, but a sub-conftest registers it too late to stop
+# `PytestUnknownMarkWarning`, and every later section copied the workaround.
+markers = [
+    "fixtures: decodes the real reference corpus (slow; needs ffmpeg and the 244MB fixture set)",
+    # S9. Same rule as `fixtures`: the resource is absent on a clean machine, so the tests skip
+    # rather than fail. A suite that goes red for a missing server is a broken suite.
+    "database: runs against a live PostgreSQL (skips unless PFS_DATABASE_URL is set)",
+]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true

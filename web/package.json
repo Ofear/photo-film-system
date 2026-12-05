@@ -1,0 +1,32 @@
+{
+  "name": "pfs-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "PFS web app (S10). Zero dependencies by necessity — see README.md.",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "mock": "node mock/server.js",
+    "test": "node --experimental-strip-types --test 'tests/*.test.ts'",
+    "generate": "node tools/generate-client.js",
+    "check": "npm run generate && npm run test",
+    "real-api": "../.venv/bin/python dev/real_api.py",
+    "serve-real": "node dev/serve.js",
+    "probe": "node dev/probe.js",
+    "walk": "node dev/browser-walk.js"
+  },
+  "comment": [
+    "There is no `dependencies` or `devDependencies` block and there must not be one:",
+    "the npm registry is unreachable in this environment, so an added dependency would",
+    "break the build for everyone rather than only for the person who added it.",
+    "Everything used here ships with Node 22: node:test, node:assert, node:http,",
+    "node:fs, WebSocket (for driving Chrome in dev/browser-walk.js), and",
+    "--experimental-strip-types for the TypeScript test files.",
+    "The `npm run` names work, but `npm install` is neither needed nor possible.",
+    "`real-api` shells out to the repo venv's python and needs uvicorn installed there:",
+    "uv pip install --python .venv/bin/python uvicorn. It is a dev runner, so it is",
+    "deliberately absent from pyproject.toml -- nothing in src/ imports it."
+  ]
+}

@@ -1,0 +1,66 @@
+# A deliberately different tenant, kept in the tree as evidence for the docs/05 §1 split.
+#
+# This organisation makes commemoration films: memorial and remembrance content is its
+# SUBJECT, and a somber tone is correct. Every exclusion the Dairyco pack lists is absent
+# here, which is the whole reason those exclusions are pack data and not invariants.
+#
+# What does NOT change between the two packs: never fabricate a face, never fabricate
+# speech. Those are not expressible in this file at all.
+
+pack_id: civic-remembrance
+description: >-
+  Civic remembrance organisation. Somber tone permitted; celebration-brand rules do not
+  apply. Exclusions are about political content and identifiable minors.
+
+exclusion_topics:
+  - id: political_campaign
+    reason: appears to be party-political campaign material
+    keywords:
+      - campaign rally
+      - party banner
+      - election poster
+      - ballot
+      - candidate podium
+
+  - id: identifiable_minors
+    reason: appears to show identifiable children
+    keywords:
+      - child
+      - children
+      - toddler
+      - schoolchildren
+      - kindergarten
+
+content_bans:
+  - id: weapons_display
+    reason: a weapon is displayed rather than shown in a historical context
+    phrases:
+      - rifle
+      - handgun
+      - pistol
+      - ammunition
+
+product_handling:
+  reason: no product placement in commemorative material
+  forbid: []
+  require: []
+
+person_rules:
+  no_mockery: true
+  warm_tone_only: false
+
+composition:
+  subject: people
+  max_effect_seconds_per_transition: 0.5
+
+text:
+  latin_caps_only: false
+  min_resolution_for_text: max
+
+allowed_tones:
+  - somber
+  - solemn
+  - reflective
+  - dignified
+  - warm
+  - grave

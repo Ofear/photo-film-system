@@ -1,0 +1,242 @@
+# The reference tenant, reproduced from the Dairyco 2026 project's actual rules.
+#
+# Every entry traces to a real rejection or a real near-miss in that project. The photo
+# folder for a celebration film also held Holocaust Remembrance Day, Memorial Day, an IDF
+# unit visit, CPR and hazmat drills and a breast-cancer awareness event (docs/05 §2), and a
+# generated cheeseburger was rejected on two grounds at once — kosher, and Dairyco is a dairy
+# company (docs/05 §1).
+#
+# Nothing here is an invariant. The two fabrication bans live in code, not in this file,
+# and cannot be written into it: see src/pfs_policy/invariants.py.
+
+pack_id: dairyco-brand
+description: >-
+  Israeli dairy manufacturer, corporate celebration films. Kosher, warm tone, people as
+  the subject, product handled with pride.
+
+# Order matches pfs_contracts.domain.policy.PolicyPack.exclusion_topics so that
+# to_contract() round-trips exactly.
+exclusion_topics:
+  - id: memorial
+    reason: appears to be a memorial ceremony
+    keywords:
+      - memorial
+      - memorial day
+      - yom hazikaron
+      - fallen soldiers
+      - candle lighting ceremony
+      - memorial candle
+      - wreath
+      - cemetery
+      - grave
+      - yizkor
+    tones: [mournful, grieving]
+
+  - id: remembrance
+    reason: appears to be a remembrance or commemoration event
+    keywords:
+      - remembrance
+      - remembrance day
+      - commemoration
+      - moment of silence
+      - standing in silence
+      - siren
+
+  - id: holocaust
+    reason: appears to be Holocaust remembrance content
+    keywords:
+      - holocaust
+      - shoah
+      - yom hashoah
+      - survivor testimony
+      - auschwitz
+
+  - id: military_visit
+    reason: appears to be a military visit or military content
+    keywords:
+      - soldier
+      - soldiers
+      - idf
+      - army
+      - army base
+      - army uniform
+      - military uniform
+      - military unit
+      - troops
+      - rifle
+      - combat gear
+
+  - id: medical
+    reason: appears to be medical content
+    keywords:
+      - medical
+      - first aid
+      - paramedic
+      - ambulance
+      - resuscitation
+      - cpr
+      - defibrillator
+      - aed
+      - stretcher
+      - bandage
+      - injury
+
+  - id: safety_drill
+    reason: appears to be a safety or emergency drill
+    keywords:
+      - safety drill
+      - fire drill
+      - evacuation drill
+      - emergency drill
+      - hazmat
+      - hazmat suit
+      - protective suit
+      - gas mask
+      - fire extinguisher training
+
+  - id: sensitive_health_cause
+    reason: appears to be a sensitive health-cause event
+    keywords:
+      - breast cancer
+      - breast cancer awareness
+      - pink ribbon
+      - awareness ribbon
+      - cancer awareness
+      - blood drive
+      - illness campaign
+
+  - id: ceremony_somber
+    reason: the tone reads as somber rather than celebratory
+    keywords:
+      - somber ceremony
+      - solemn ceremony
+      - mourners
+    tones: [somber, solemn, grave, sad, mournful]
+
+content_bans:
+  - id: non_kosher_food
+    reason: >-
+      non-kosher food. The rejected clip 14b rendered a cheeseburger that was never
+      requested — the prompt only said "burger box".
+    phrases:
+      - cheeseburger
+      - bacon cheeseburger
+      - pork
+      - pork chop
+      - bacon
+      - ham
+      - pepperoni
+      - shrimp
+      - prawn
+      - prawns
+      - lobster
+      - crab
+      - shellfish
+      - calamari
+      - squid
+      - oyster
+      - oysters
+      - mussels
+      - clams
+    # Neither half is banned alone; together they are. This is what actually catches a
+    # cheeseburger frame, whatever the classifier chooses to call it.
+    combinations:
+      - - beef
+        - burger
+        - hamburger
+        - burger patty
+        - meat patty
+        - steak
+        - chicken
+        - meatball
+        - meatballs
+        - sausage
+        - schnitzel
+        - kebab
+        - pulled beef
+      - - cheese
+        - cheddar
+        - melted cheese
+        - mozzarella
+        - milk
+        - yogurt
+        - cream
+        - whipped cream
+        - butter
+        - dairy
+        - labneh
+
+  - id: competitor_brands
+    reason: a competitor's brand or packaging is visible
+    phrases:
+      - strauss
+      - tara
+      - gad dairies
+      - danone
+      - nestle
+      - muller
+      - yoplait
+
+  - id: alcohol
+    reason: alcohol is visible
+    phrases:
+      - beer
+      - wine
+      - wine glass
+      - champagne
+      - whiskey
+      - vodka
+      - tequila
+      - arak
+      - prosecco
+      - liquor
+      - spirits
+      - cocktail
+
+product_handling:
+  reason: >-
+    the product is never dropped, crushed, slammed or wasted — it is poured, raised,
+    presented, set down with care.
+  # Order matches ProductHandling.forbid in the shared contract.
+  forbid:
+    - id: dropped
+      forms: [dropped, drops, dropping, falls from the hand, slips from the hand, falls to the floor]
+    - id: slammed
+      forms: [slammed, slams, slamming, bangs down, banged down, smacks down]
+    - id: crushed
+      forms: [crushed, crushes, crushing, squashed, squashes, stomped on, stamped on]
+    - id: thrown
+      forms: [thrown, throws, throwing, tossed, tosses, tossing, hurled, hurls, flung, flings]
+    - id: spilled
+      forms: [spilled, spills, spilling, splashed onto the floor, knocked over, knocks over]
+    - id: wasted
+      forms: [wasted, wastes, poured down the drain, thrown in the bin, dumped out, discarded]
+  require:
+    - poured
+    - raised
+    - toasted
+    - presented
+    - set_down_gently
+
+person_rules:
+  no_mockery: true
+  warm_tone_only: true
+
+composition:
+  subject: people
+  max_effect_seconds_per_transition: 1.0
+
+text:
+  latin_caps_only: true
+  min_resolution_for_text: max
+
+allowed_tones:
+  - celebratory
+  - festive
+  - warm
+  - candid
+  - joyful
+  - proud
+  - playful
+  - energetic
+  - focused
